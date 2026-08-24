@@ -52,15 +52,26 @@ final class FlashKeyTest extends KernelTestCase
      */
     private function flashKeys(): array
     {
-        $directory = dirname(__DIR__, 2).'/src/Controller';
+        $root = dirname(__DIR__, 2);
 
-        if (!is_dir($directory)) {
+        // ⚠️ Les contrôleurs des BUNDLES posent eux aussi des flashes, et c'est au PROJET de les
+        // traduire : le partial de toasts d'`admin-bundle` résout dans `messages`, quel que soit
+        // le domaine où la clé est déclarée. Ne scanner que `src/` laissait passer
+        // `appearance.flash.saved` — émise par `Jul6Art\AdminBundle\Controller\AppearanceController`,
+        // déclarée dans le domaine `appearance`, donc affichée BRUTE à l'écran (vu le 2026-08-23,
+        // et superp l'affichait brute aussi, pour la même raison).
+        $directories = array_values(array_filter([
+            $root.'/src/Controller',
+            $root.'/vendor/jul6art/admin-bundle/Controller',
+        ], is_dir(...)));
+
+        if ([] === $directories) {
             return [];
         }
 
         $keys = [];
 
-        foreach (Finder::create()->files()->in($directory)->name('*.php') as $file) {
+        foreach (Finder::create()->files()->in($directories)->name('*.php') as $file) {
             $source = $file->getContents();
 
             // La quote fermante suivie d'une virgule ou d'une parenthèse : une clé concaténée
