@@ -9,7 +9,7 @@ COMPOSER := symfony composer
 CONSOLE  := symfony console
 
 .PHONY: help install start stop logs cc db-create db-diff db-migrate db-reset \
-        fixtures test test-serial cs cs-fix rector rector-fix stan qa secrets docs docs-check
+        fixtures test test-serial cs cs-fix rector rector-fix twig stan qa secrets docs docs-check
 
 help: ## Liste les cibles disponibles
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -73,11 +73,18 @@ rector: ## Vérifie que Rector n'a plus rien à changer
 rector-fix: ## Applique Rector
 	$(PHP) vendor/bin/rector process --no-progress-bar
 
+# Le standard Twig officiel (twigcs) ; ses avertissements bloquent aussi. Il n'a pas de correcteur. ⚠️ Une variable
+# qu'il dit inutilisée peut être lue par un parent, une inclusion ou un bloc enfant, qu'il ne voit pas : elle reste,
+# marquée `{# twigcs use-var nom #}{# lue par … #}`, jamais retirée sur sa seule parole. Les modes sans gabarits
+# (api, api-platform) n'installent pas twigcs : la cible le dit et passe.
+twig: ## Vérifie les gabarits Twig au standard officiel (twigcs)
+	@if [ -x vendor/bin/twigcs ]; then $(PHP) vendor/bin/twigcs templates --severity warning; else echo "twigcs absent : ce mode n'a pas de gabarits Twig."; fi
+
 stan: ## Analyse statique
 	$(CONSOLE) cache:warmup --env=dev
 	$(PHP) vendor/bin/phpstan analyse --memory-limit=1G
 
-qa: cs rector stan test ## Style + Rector + analyse statique + tests
+qa: cs rector twig stan test ## Style (PHP et Twig) + Rector + analyse statique + tests
 
 secrets: ## Écrit dans .env.prod.local les secrets qu'un cache prod demande sur ce poste, sans les afficher (core-bundle, ADR-0002)
 	@CONSOLE="$(CONSOLE)" vendor/bin/dev-secrets

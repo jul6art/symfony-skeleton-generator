@@ -2,3 +2,4 @@ symfony/browser-kit
 symfony/css-selector
 doctrine/doctrine-fixtures-bundle
 brianium/paratest                   # suite parallèle (voir paratest.sh) — la suite tourne sur SQLite en mémoire, donc rien à isoler
+friendsoftwig/twigcs                # le standard Twig officiel sur templates/ (`make twig`, dans `make qa`) ; ses avertissements bloquent aussi

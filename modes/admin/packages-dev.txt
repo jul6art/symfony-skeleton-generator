@@ -1,4 +1,6 @@
 # --webapp fournit déjà debug-bundle, web-profiler-bundle, stopwatch,
 # browser-kit et css-selector en dev.
 
+friendsoftwig/twigcs                # le standard Twig officiel sur templates/ (`make twig`, dans `make qa`) ; ses avertissements bloquent aussi
+
 # symfony/panther

@@ -224,8 +224,8 @@ interactive docs.
   serialization group, so it cannot leak.
 
 Every mode also ships a smoke test — public pages and probes answer, protected
-areas stay closed — so `make qa` (php-cs-fixer, Rector, PHPStan level 8,
-PHPUnit) is green on a freshly generated project. Last measured on
+areas stay closed — so `make qa` (php-cs-fixer, Rector, twigcs where the mode has
+templates, PHPStan level 8, PHPUnit) is green on a freshly generated project. Last measured on
 `backoffice`, 2026-11-11: **115 tests / 490 assertions in 5.9 s across 16
 processes**, PHPStan clean, php-cs-fixer without a diff, Rector with nothing
 left to change.
