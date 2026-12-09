@@ -57,10 +57,10 @@
     part : un champ refusé se rendait exactement comme un champ vierge.
 #}
 {% block form_control %}
-    {% set hasErrors = form.vars.errors|length > 0 %}
+    {% set has_errors = form.vars.errors|length > 0 %}
     {{ form_widget(form, {attr: {
-        class: 'form-control' ~ (hasErrors ? ' form-control-error' : ''),
-        'aria-invalid': hasErrors ? 'true' : 'false',
+        class: 'form-control' ~ (has_errors ? ' form-control-error' : ''),
+        'aria-invalid': has_errors ? 'true' : 'false',
     }}) }}
 {% endblock %}
 
@@ -91,9 +91,9 @@
     l'aperçu et le nom du fichier choisi.
 #}
 {% block form_file_dropzone %}
-    {% set hasErrors = form.vars.errors|length > 0 %}
+    {% set has_errors = form.vars.errors|length > 0 %}
 
-    <div class="dropzone-area{{ hasErrors ? ' dropzone-area-error' : '' }}"
+    <div class="dropzone-area{{ has_errors ? ' dropzone-area-error' : '' }}"
          data-controller="form--dropzone"
          data-form--dropzone-input-id-value="{{ form.vars.id }}"
          data-form--dropzone-browse-label-value="{{ 'form.file.browse'|trans({}, 'messages') }}"
@@ -192,7 +192,7 @@
     cases natives au milieu d'un formulaire stylé.
 #}
 {% block checkbox_row %}
-    {% set labelText = label is not empty ? label|trans({}, translation_domain) : name|humanize %}
+    {% set label_text = label is not empty ? label|trans({}, translation_domain) : name|humanize %}
 
     <div{% with {attr: row_attr|merge({class: ('form-field form-field-checkbox ' ~ row_attr.class|default(''))|trim})} %}{{ block('attributes') }}{% endwith %}>
         <label class="toggle-row" for="{{ id }}">
@@ -201,7 +201,7 @@
                 <span class="toggle-switch-track"></span>
             </span>
             <span class="toggle-label">
-                {{ labelText }}
+                {{ label_text }}
                 {% if required %}<span class="text-red-500">*</span>{% endif %}
             </span>
         </label>

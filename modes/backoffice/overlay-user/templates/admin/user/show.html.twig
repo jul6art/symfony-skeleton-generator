@@ -59,14 +59,14 @@
 
                 {# Activer / désactiver : sous l'attribut qui les gouverne, jamais sur soi, ni sur un super-admin pour qui n'en est pas un. #}
                 {% if is_granted(constant('App\\Security\\PermissionCodes::USER_ACTIVATE')) and user.id != app.user.id and is_granted('USER_ACCOUNT_MANAGE', user) %}
-                    {% set toggleRoute = user.isActive ? 'admin_user_deactivate' : 'admin_user_activate' %}
-                    {% set toggleLabel = user.isActive ? 'action.deactivate' : 'action.activate' %}
-                    <form method="post" action="{{ path(toggleRoute, {id: user.id}) }}"
+                    {% set toggle_route = user.isActive ? 'admin_user_deactivate' : 'admin_user_activate' %}
+                    {% set toggle_label = user.isActive ? 'action.deactivate' : 'action.activate' %}
+                    <form method="post" action="{{ path(toggle_route, {id: user.id}) }}"
                           data-controller="ui--modal"
                           data-action="submit->ui--modal#intercept"
-                          data-ui--modal-title-value="{{ toggleLabel|trans({}, 'messages') }}"
+                          data-ui--modal-title-value="{{ toggle_label|trans({}, 'messages') }}"
                           data-ui--modal-message-value="{{ 'user.confirm.toggle'|trans }}"
-                          data-ui--modal-confirm-label-value="{{ toggleLabel|trans({}, 'messages') }}"
+                          data-ui--modal-confirm-label-value="{{ toggle_label|trans({}, 'messages') }}"
                           data-ui--modal-cancel-label-value="{{ 'action.cancel'|trans({}, 'messages') }}"
                           data-ui--modal-confirm-variant-value="{{ user.isActive ? 'warning' : 'primary' }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('datatable_action') }}">
@@ -76,7 +76,7 @@
                            actions différentes — c'est le défaut que l'item D8 de la checklist ferme. #}
                         <button type="submit" class="{{ user.isActive ? 'btn-warning' : 'btn-success' }}">
                             <i class="fa-solid {{ user.isActive ? 'fa-ban' : 'fa-circle-check' }}"></i>
-                            {{ toggleLabel|trans({}, 'messages') }}
+                            {{ toggle_label|trans({}, 'messages') }}
                         </button>
                     </form>
                 {% endif %}
@@ -98,14 +98,14 @@
                 {# Les informations restent dans l'aperçu d'une liste (`data-preview-keep`, datatable-bundle 2.13). #}
                 <div class="panel p-6" data-preview-keep>
                     <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300 mb-4">{{ 'user.show.info_title'|trans }}</h2>
-                    {% set roleBadges %}
+                    {% set role_badges %}
                         {% for role in user.roles|filter(role => role in roleLabels|keys) %}
                             <span class="badge-violet">{{ roleLabels[role]|trans }}</span>
                         {% endfor %}
                     {% endset %}
                     {{ record.properties([
                         {icon: 'fa-envelope', label: 'user.field.email'|trans, value: user.email},
-                        {icon: 'fa-user-shield', label: 'user.field.roles'|trans, value: roleBadges|trim is empty ? null : roleBadges},
+                        {icon: 'fa-user-shield', label: 'user.field.roles'|trans, value: role_badges|trim is empty ? null : role_badges},
                         {icon: 'fa-language', label: 'user.show.language'|trans, value: ('user.locale.' ~ user.locale)|trans},
                         {icon: 'fa-calendar', label: 'user.field.created_at'|trans, value: user.createdAt|date('d/m/Y H:i')},
                     ]) }}
