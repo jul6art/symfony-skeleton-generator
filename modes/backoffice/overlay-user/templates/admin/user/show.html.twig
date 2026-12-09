@@ -33,7 +33,7 @@
 
             {% block record_avatar %}
                 {% set photo = admin_user_avatar(user) %}
-                {{ record.avatar(user.displayName, { round: true, image: photo ? asset(photo) : null }) }}
+                {{ record.avatar(user.displayName, {round: true, image: photo ? asset(photo) : null}) }}
             {% endblock %}
 
             {% block record_title %}{{ user.displayName }}{% endblock %}
@@ -104,10 +104,10 @@
                         {% endfor %}
                     {% endset %}
                     {{ record.properties([
-                        { icon: 'fa-envelope', label: 'user.field.email'|trans, value: user.email },
-                        { icon: 'fa-user-shield', label: 'user.field.roles'|trans, value: roleBadges|trim is empty ? null : roleBadges },
-                        { icon: 'fa-language', label: 'user.show.language'|trans, value: ('user.locale.' ~ user.locale)|trans },
-                        { icon: 'fa-calendar', label: 'user.field.created_at'|trans, value: user.createdAt|date('d/m/Y H:i') },
+                        {icon: 'fa-envelope', label: 'user.field.email'|trans, value: user.email},
+                        {icon: 'fa-user-shield', label: 'user.field.roles'|trans, value: roleBadges|trim is empty ? null : roleBadges},
+                        {icon: 'fa-language', label: 'user.show.language'|trans, value: ('user.locale.' ~ user.locale)|trans},
+                        {icon: 'fa-calendar', label: 'user.field.created_at'|trans, value: user.createdAt|date('d/m/Y H:i')},
                     ]) }}
                 </div>
             {% endblock %}

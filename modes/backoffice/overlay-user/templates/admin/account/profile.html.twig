@@ -19,7 +19,7 @@
         </div>
 
         <div class="flex items-center gap-4 mb-6">
-            {{ include('@Admin/partials/_avatar.html.twig', { user: app.user, size: 10 }) }}
+            {{ include('@Admin/partials/_avatar.html.twig', {user: app.user, size: 10}) }}
             <div class="text-sm text-slate-500 dark:text-slate-400">
                 <div class="font-medium text-slate-800 dark:text-slate-100">{{ admin_user_label(app.user) }}</div>
                 <div>{{ app.user.email }}</div>
@@ -27,7 +27,7 @@
         </div>
 
         <div class="form-panel">
-            {{ form_start(form, { attr: { class: 'form-grid' } }) }}
+            {{ form_start(form, {attr: {class: 'form-grid'}}) }}
                 {{ form_errors(form) }}
 
                 <fieldset class="form-fieldset">

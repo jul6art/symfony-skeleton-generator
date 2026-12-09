@@ -33,7 +33,7 @@
     {% if 'hidden' in form.vars.block_prefixes %}
         {{ form_widget(form) }}
     {% else %}
-        <div{% with { attr: row_attr|merge({ class: ('form-field ' ~ row_attr.class|default(''))|trim }) } %}{{ block('attributes') }}{% endwith %}>
+        <div{% with {attr: row_attr|merge({class: ('form-field ' ~ row_attr.class|default(''))|trim})} %}{{ block('attributes') }}{% endwith %}>
             {{ form_label(form) }}
             {% if form.vars.expanded|default(false) %}
                 {{ block('form_choice_grid') }}
@@ -58,10 +58,10 @@
 #}
 {% block form_control %}
     {% set hasErrors = form.vars.errors|length > 0 %}
-    {{ form_widget(form, { attr: {
+    {{ form_widget(form, {attr: {
         class: 'form-control' ~ (hasErrors ? ' form-control-error' : ''),
         'aria-invalid': hasErrors ? 'true' : 'false',
-    } }) }}
+    }}) }}
 {% endblock %}
 
 {#
@@ -73,7 +73,7 @@
     <div class="role-choice-grid" role="group">
         {% for choice in form %}
             <label class="role-choice-item" for="{{ choice.vars.id }}">
-                {{ form_widget(choice, { attr: { class: 'role-choice-input' } }) }}
+                {{ form_widget(choice, {attr: {class: 'role-choice-input'}}) }}
                 <span class="role-choice-label">
                     {{ choice.vars.label|trans({}, choice.vars.translation_domain) }}
                 </span>
@@ -118,11 +118,11 @@
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
-        {{ form_widget(form, { attr: {
+        {{ form_widget(form, {attr: {
             class: 'dropzone-input',
             'data-form--dropzone-target': 'input',
             'data-action': 'change->form--dropzone#onChange',
-        } }) }}
+        }}) }}
     </div>
 {% endblock %}
 
@@ -149,14 +149,14 @@
 #}
 {% block form_widget_compound %}
     {% if form.parent is null %}
-        {% set attr = attr|merge({ class: (attr.class|default('') ~ ' form-grid')|trim }) %}
+        {% set attr = attr|merge({class: (attr.class|default('') ~ ' form-grid')|trim}) %}
     {% endif %}
     {{ parent() }}
 {% endblock %}
 
 {% block form_label %}
     {% if label is not same as(false) %}
-        {% set label_attr = label_attr|merge({ class: (label_attr.class|default('') ~ ' form-label')|trim }) %}
+        {% set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ' form-label')|trim}) %}
         {{ parent() }}
     {% endif %}
 {% endblock %}
@@ -192,14 +192,12 @@
     cases natives au milieu d'un formulaire stylé.
 #}
 {% block checkbox_row %}
-    {% set labelText = label is not empty
-        ? label|trans({}, translation_domain)
-        : name|humanize %}
+    {% set labelText = label is not empty ? label|trans({}, translation_domain) : name|humanize %}
 
-    <div{% with { attr: row_attr|merge({ class: ('form-field form-field-checkbox ' ~ row_attr.class|default(''))|trim }) } %}{{ block('attributes') }}{% endwith %}>
+    <div{% with {attr: row_attr|merge({class: ('form-field form-field-checkbox ' ~ row_attr.class|default(''))|trim})} %}{{ block('attributes') }}{% endwith %}>
         <label class="toggle-row" for="{{ id }}">
             <span class="toggle-switch">
-                {{ form_widget(form, { attr: { class: 'toggle-switch-input' } }) }}
+                {{ form_widget(form, {attr: {class: 'toggle-switch-input'}}) }}
                 <span class="toggle-switch-track"></span>
             </span>
             <span class="toggle-label">

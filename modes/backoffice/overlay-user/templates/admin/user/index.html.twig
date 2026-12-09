@@ -51,7 +51,7 @@
                data-{{ datatable_stimulus() }}-default-order-value='[[0, "desc"]]'
                data-{{ datatable_stimulus() }}-page-length-value="25"
                data-{{ datatable_stimulus() }}-language-value="{{ app.request.locale }}"
-               {{ include('@Datatable/datatable/_preferences.html.twig', { key: 'user' }) }}
+               {{ include('@Datatable/datatable/_preferences.html.twig', {key: 'user'}) }}
                {{ include('@Datatable/datatable/_csrf.html.twig') }}>
             <thead>
                 <tr>
