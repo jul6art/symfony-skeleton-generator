@@ -21,9 +21,20 @@ use Jul6Art\DatatableBundle\Preference\Doctrine\AbstractDatatablePreference;
  * collection API n'ajouterait qu'une surface sur laquelle un compte pourrait demander les lignes
  * d'un autre. Quant à journaliser « quelqu'un a masqué une colonne » : le journal existe pour les
  * changements qui ont des conséquences.
+ *
+ * ## La clé étrangère du compte, nommée ici
+ *
+ * La jointure vient de la classe de base du bundle ; `#[ORM\AssociationOverrides]` la redéclare pour nommer sa clé
+ * étrangère (voir tests/Architecture/ForeignKeyNamesTest.php). Le reste de la colonne est celui du bundle.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'datatable_preference')]
+#[ORM\AssociationOverrides([
+    new ORM\AssociationOverride(
+        name: 'owner',
+        joinColumns: [new ORM\JoinColumn(name: 'owner_id', nullable: false, onDelete: 'CASCADE', foreignKeyName: 'fk_datatable_preference_owner')],
+    ),
+])]
 // L'UNIQUE est la sémantique, pas une optimisation : une ligne par (compte, tableau). Une seconde
 // sauvegarde sur le même tableau REMPLACE la première.
 #[ORM\UniqueConstraint(name: 'uniq_datatable_preference_owner_key', columns: ['owner_id', 'datatable_key'])]

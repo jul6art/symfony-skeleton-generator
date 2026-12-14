@@ -286,6 +286,12 @@ Règles qui en découlent :
 - Nommage et messages de commit en anglais, commentaires en français.
 - Toute modification de schéma passe par une migration versionnée (jamais
   `doctrine:schema:update`).
+- ⚠️ **Toute jointure nomme sa clé étrangère** : `#[ORM\JoinColumn(…, foreignKeyName: 'fk_<table>_<champ>')]`
+  (`foreignKeyName` et `inverseForeignKeyName` de `#[ORM\JoinTable]` pour un `ManyToMany` ; une jointure héritée d'un
+  bundle, par `#[ORM\AssociationOverrides]`). Avec l'API d'éditeur de schéma (`use_schema_editor_api`), l'ORM 3.8
+  crée sinon la clé sans nom : la migration de `make db-diff` monte, mais son `down()` tente de supprimer une clé au
+  nom vide et échoue. `tests/Architecture/ForeignKeyNamesTest.php` le garde ; une migration se prouve montée,
+  descendue et remontée.
 - **`src/` à plat, puis par modules.** Un projet naît rangé par type (`Controller/`, `Entity/`,
   `Form/`, `Repository/`…). Il passe à `src/Modules/<Domaine>/` (chaque module porte ses contrôleurs,
   entités, formulaires, services ; modèles : superp, devinthecode) **au-delà de 300 classes ou de quatre

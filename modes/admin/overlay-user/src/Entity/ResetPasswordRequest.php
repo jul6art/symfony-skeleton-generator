@@ -21,7 +21,8 @@ class ResetPasswordRequest implements ResetPasswordRequestInterface
     use ResetPasswordRequestTrait;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    // La clé étrangère est nommée : voir tests/Architecture/ForeignKeyNamesTest.php.
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE', foreignKeyName: 'fk_reset_password_request_user')]
     private User $user;
 
     public function __construct(User $user, DateTimeInterface $expiresAt, string $selector, string $hashedToken)
