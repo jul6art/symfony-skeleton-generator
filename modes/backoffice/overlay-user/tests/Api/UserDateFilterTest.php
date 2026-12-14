@@ -125,7 +125,9 @@ final class UserDateFilterTest extends WebTestCase
         foreach ($dates as $date) {
             $user = $this->createUser(UserRoles::ROLE_USER);
             $connection->executeStatement(
-                'UPDATE "user" SET created_at = :createdAt WHERE id = :id',
+                // ⚠️ Le nom de table par la plateforme : `"user"` (guillemets doubles) ne passe que sur SQLite et
+                // PostgreSQL ; MariaDB et MySQL le refusent. `user` est un mot réservé partout : il se cite toujours.
+                sprintf('UPDATE %s SET created_at = :createdAt WHERE id = :id', $connection->quoteSingleIdentifier('user')),
                 [
                     'createdAt' => new DateTimeImmutable($date.' 12:00:00')->format('Y-m-d H:i:s'),
                     'id' => $user->getId(),

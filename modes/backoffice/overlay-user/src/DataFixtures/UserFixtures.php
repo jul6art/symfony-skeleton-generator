@@ -117,7 +117,9 @@ final class UserFixtures extends Fixture
 
         foreach ($manager->getRepository(User::class)->findAll() as $offset => $user) {
             $connection->executeStatement(
-                'UPDATE "user" SET created_at = :createdAt WHERE id = :id',
+                // ⚠️ Le nom de table par la plateforme : `"user"` (guillemets doubles) ne passe que sur SQLite et
+                // PostgreSQL ; MariaDB et MySQL le refusent. `user` est un mot réservé partout : il se cite toujours.
+                sprintf('UPDATE %s SET created_at = :createdAt WHERE id = :id', $connection->quoteSingleIdentifier('user')),
                 [
                     'createdAt' => $reference->modify(sprintf('+%d days', $offset * 5))->format('Y-m-d H:i:s'),
                     'id' => $user->getId(),
