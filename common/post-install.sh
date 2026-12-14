@@ -25,6 +25,19 @@ for file in compose.yaml compose.override.yaml docker-compose.yml docker-compose
     printf '    %s : ports publiés sur 127.0.0.1\n' "$file"
 done
 
+# ⚠️ **Aucune politique `restart:` dans le Compose de développement**. La recette Flex de
+# symfony/mercure-bundle écrit `restart: unless-stopped` : le démon Docker relance alors Mercure SEUL à
+# chacun de ses démarrages, sans le reste de la pile, même pour un projet qu'on n'a pas ouvert depuis
+# des semaines. Un service qui en a besoin pour fonctionner (un worker qui sort normalement) la remet,
+# avec un commentaire qui dit pourquoi. `composer recipes:update` peut la réécrire : la retirer à nouveau.
+for file in compose.yaml compose.override.yaml docker-compose.yml docker-compose.override.yml; do
+    [ -f "$file" ] || continue
+    if grep -qE '^[[:space:]]+restart:' "$file"; then
+        perl -ni -e 'print unless /^\s+restart:\s/' "$file"
+        printf '    %s : politiques « restart: » retirées (développement)\n' "$file"
+    fi
+done
+
 # Les deux variables que lit `config/packages/trusted_proxies.yaml` en production :
 # vides ici, réglées par le `.env.local` du serveur.
 if [ -f .env ] && ! grep -q '^TRUSTED_HOSTS=' .env; then

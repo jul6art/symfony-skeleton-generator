@@ -292,6 +292,11 @@ Règles qui en découlent :
   crée sinon la clé sans nom : la migration de `make db-diff` monte, mais son `down()` tente de supprimer une clé au
   nom vide et échoue. `tests/Architecture/ForeignKeyNamesTest.php` le garde ; une migration se prouve montée,
   descendue et remontée.
+- ⚠️ **Le Compose de développement ne porte aucune politique `restart:`** : le démon Docker relancerait le service
+  seul à son démarrage, sans le reste de la pile. La recette de symfony/mercure-bundle l'écrit, à la génération
+  comme à chaque `composer recipes:update` : la retirer. Seul un service qui en a besoin pour fonctionner la garde
+  (`unless-stopped` pour un worker qui sort normalement, `on-failure` pour un service qui plante), avec un
+  commentaire qui dit pourquoi.
 - **`src/` à plat, puis par modules.** Un projet naît rangé par type (`Controller/`, `Entity/`,
   `Form/`, `Repository/`…). Il passe à `src/Modules/<Domaine>/` (chaque module porte ses contrôleurs,
   entités, formulaires, services ; modèles : superp, devinthecode) **au-delà de 300 classes ou de quatre
