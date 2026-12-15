@@ -29,7 +29,10 @@ final class UserType extends AbstractType
         $isNew = (bool) $options['is_new'];
 
         $builder
+            // ⚠️ `empty_data => ''` : une adresse effacée écrivait `null` dans `setEmail(string)` — un 500 à
+            // l'enregistrement, avant toute contrainte. Vide, elle est refusée par `NotBlank` (422).
             ->add('email', EmailType::class, [
+                'empty_data' => '',
                 'label' => 'user.email',
                 'attr' => ['autocomplete' => 'off'],
             ])

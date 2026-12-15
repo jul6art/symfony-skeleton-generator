@@ -10,15 +10,19 @@ use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Jul6Art\AuthBundle\Entity\User;
 use Jul6Art\AuthBundle\Manager\Interfaces\UserManagerInterface;
+use Override;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
@@ -40,7 +44,27 @@ final class UserCrudController extends AbstractCrudController
         private readonly UserPasswordHasherInterface $passwordHasher,
         private readonly UserManagerInterface $userManager,
         private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly EntityManagerInterface $entityManager,
     ) {
+    }
+
+    /**
+     * ⚠️ Refusée, la fiche a pourtant écrit dans le compte géré par Doctrine — et ce compte peut être celui de la
+     * personne connectée : la page d'erreur lisait alors une adresse vide comme identité (`getUserIdentifier()`, un
+     * 500). Le compte revient à son état enregistré ; le formulaire garde les valeurs soumises et ses erreurs.
+     */
+    #[Override]
+    public function configureResponseParameters(KeyValueStore $responseParameters): KeyValueStore
+    {
+        $form = $responseParameters->get('edit_form') ?? $responseParameters->get('new_form');
+        $entity = $responseParameters->get('entity');
+        if ($form instanceof FormInterface && $form->isSubmitted() && !$form->isValid()
+            && $entity instanceof EntityDto && $entity->getInstance() instanceof User
+            && $this->entityManager->contains($entity->getInstance())) {
+            $this->entityManager->refresh($entity->getInstance());
+        }
+
+        return parent::configureResponseParameters($responseParameters);
     }
 
     public static function getEntityFqcn(): string

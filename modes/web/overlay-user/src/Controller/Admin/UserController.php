@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Event\UserEvent;
+use App\Form\RefusedSubmission;
 use App\Form\UserType;
 use App\Security\Voter\UserVoter;
 use Jul6Art\AuthBundle\Entity\User;
@@ -81,12 +82,15 @@ final class UserController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_admin_user_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
-    public function edit(Request $request, User $user): Response
+    public function edit(Request $request, User $user, RefusedSubmission $refused): Response
     {
         $this->denyAccessUnlessGranted(UserVoter::EDIT, $user);
 
         $form = $this->createForm(UserType::class, $user);
         $form->handleRequest($request);
+
+        // Refusée, la fiche ne laisse rien dans le compte : il peut être celui de la personne connectée (`RefusedSubmission`).
+        $refused->revert($form, $user);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $plainPassword = $form->get('plainPassword')->getData();
