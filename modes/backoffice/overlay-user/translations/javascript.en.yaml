@@ -96,7 +96,7 @@ datatable:
     message: Changes came in
     refresh: Refresh
   bulk:
-    selected: selected
+    selected: "%count% selected"
     choose: Choose an action
     apply: Apply
     clear: Clear selection
@@ -149,15 +149,15 @@ datatable:
     bulk:
       delete:
         title: Delete selection
-        message: This cannot be undone. Delete the selected items?
+        message: This cannot be undone. Delete the %count% selected items?
         confirm: Delete
       activate:
         title: Activate selection
-        message: Activate the selected items?
+        message: Activate the %count% selected items?
         confirm: Activate
       deactivate:
         title: Deactivate selection
-        message: Deactivate the selected items?
+        message: Deactivate the %count% selected items?
         confirm: Deactivate
 
 # Keyboard shortcuts (admin-bundle >= 1.14) — read by the BROWSER: the cheatsheet "?" opens, and

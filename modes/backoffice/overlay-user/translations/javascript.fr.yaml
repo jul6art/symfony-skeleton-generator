@@ -96,7 +96,7 @@ datatable:
     message: Des modifications sont arrivées
     refresh: Rafraîchir
   bulk:
-    selected: sélectionné(s)
+    selected: "%count% sélectionné(s)"
     choose: Choisir une action
     apply: Appliquer
     clear: Tout désélectionner
@@ -149,15 +149,15 @@ datatable:
     bulk:
       delete:
         title: Supprimer la sélection
-        message: Cette action est irréversible. Supprimer les éléments sélectionnés ?
+        message: Cette action est irréversible. Supprimer les %count% éléments sélectionnés ?
         confirm: Supprimer
       activate:
         title: Activer la sélection
-        message: Activer les éléments sélectionnés ?
+        message: Activer les %count% éléments sélectionnés ?
         confirm: Activer
       deactivate:
         title: Désactiver la sélection
-        message: Désactiver les éléments sélectionnés ?
+        message: Désactiver les %count% éléments sélectionnés ?
         confirm: Désactiver
 
 # Keyboard shortcuts (admin-bundle >= 1.14) — read by the BROWSER: the cheatsheet "?" opens, and
