@@ -2,13 +2,30 @@
 {% use 'form_div_layout.html.twig' %}
 
 {#
+    Chaque formulaire monte `form--first-error` (`assets/controllers/form/first_error_controller.js`) : après un refus,
+    le curseur attend dans le premier champ en erreur, au lieu de `<body>`. Ajouté à ce que l'appelant monte déjà, jamais
+    à sa place.
+#}
+{% block form_start %}
+    {% set attr = attr|merge({'data-controller': ((attr['data-controller']|default('')) ~ ' form--first-error')|trim}) %}
+    {{ parent() }}
+{% endblock %}
+
+{#
     ⚠️ `row_attr` est rendu sur le conteneur, comme dans `form_div_layout` : sans lui, un `data-*`
     ou une classe posés sur la ligne par un type de formulaire se perdaient sans erreur.
+
+    ⚠️ Le champ DÉSIGNE son aide puis ses erreurs (`aria-describedby`, avec les identifiants de Symfony : `{id}_help`,
+    `{id}_error{n}`) et se dit invalide (`aria-invalid`), comme le `form_row` de `form_div_layout` que celui-ci
+    remplace : sans ce lien, un lecteur d'écran annonçait « invalide » sans dire pourquoi. Un `aria-describedby` passé
+    par l'appelant s'y ajoute ; les autres attributs du champ restent, le rendu fusionne `attr`.
 #}
 {% block form_row %}
+    {%- set described_by = ([attr['aria-describedby']|default('')]|merge(help is not empty ? [id ~ '_help'] : [])|merge(errors|map((error, index) => id ~ '_error' ~ (index + 1))))|filter(value => value is not empty) -%}
+    {%- set widget_attr = (described_by is not empty ? {'aria-describedby': described_by|join(' ')} : {})|merge(errors|length > 0 ? {'aria-invalid': 'true'} : {}) -%}
     <div{% with {attr: row_attr|merge({class: ('mb-5 ' ~ row_attr.class|default(''))|trim})} %}{{ block('attributes') }}{% endwith %}>
         {{- form_label(form) -}}
-        {{- form_widget(form) -}}
+        {{- form_widget(form, widget_attr is not empty ? {attr: widget_attr} : {}) -}}
         {{- form_help(form) -}}
         {{- form_errors(form) -}}
     </div>
@@ -45,9 +62,10 @@
 {% endblock %}
 
 {% block checkbox_row %}
+    {%- set described_by = (help is not empty ? [id ~ '_help'] : [])|merge(errors|map((error, index) => id ~ '_error' ~ (index + 1))) -%}
     <div{% with {attr: row_attr|merge({class: ('mb-5 ' ~ row_attr.class|default(''))|trim})} %}{{ block('attributes') }}{% endwith %}>
         <label class="flex items-center gap-2 text-sm text-slate-700">
-            {{- form_widget(form, {attr: {class: 'h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500'}}) -}}
+            {{- form_widget(form, {attr: {class: 'h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500'}|merge(described_by is not empty ? {'aria-describedby': described_by|join(' ')} : {})|merge(errors|length > 0 ? {'aria-invalid': 'true'} : {})}) -}}
             <span>{{ translation_domain is same as(false) ? label : label|trans({}, translation_domain) }}</span>
         </label>
         {{- form_help(form) -}}
@@ -60,11 +78,15 @@
     {{- parent() -}}
 {% endblock %}
 
+{#
+    `id` : le champ désigne chaque message (`{id}_error{n}`) ; `role="alert"` : rendu après une soumission, le message est
+    annoncé sans que le lecteur le cherche.
+#}
 {% block form_errors %}
     {%- if errors|length > 0 -%}
-        <ul class="mt-1 space-y-1 text-sm text-red-600">
+        <ul class="mt-1 space-y-1 text-sm text-red-600" role="alert">
             {%- for error in errors -%}
-                <li><i class="fa-solid fa-circle-exclamation mr-1"></i>{{ error.message }}</li>
+                <li id="{{ id ~ '_error' ~ loop.index }}"><i class="fa-solid fa-circle-exclamation mr-1" aria-hidden="true"></i>{{ error.message }}</li>
             {%- endfor -%}
         </ul>
     {%- endif -%}
