@@ -32,6 +32,13 @@ const closeAllDropdowns = () => {
     document.querySelectorAll('[data-ui-dropdown-menu]').forEach((menu) => menu.classList.add('hidden'));
 };
 
+// Le bouton du menu mobile dit si le menu est ouvert (`aria-expanded`), pas seulement à l'œil.
+const syncSidebarToggle = (panel) => {
+    const open = Boolean(panel) && !panel.classList.contains('-translate-x-full');
+    document.querySelectorAll('[data-ui-sidebar-toggle]').forEach((button) => button.setAttribute('aria-expanded', open ? 'true' : 'false'));
+};
+syncSidebarToggle(document.querySelector('[data-ui-sidebar-panel]'));
+
 document.addEventListener('click', (event) => {
     const dropdownToggle = event.target.closest('[data-ui-dropdown-toggle]');
     const sidebarToggle = event.target.closest('[data-ui-sidebar-toggle]');
@@ -52,6 +59,7 @@ document.addEventListener('click', (event) => {
     if (sidebarToggle) {
         event.preventDefault();
         sidebarPanel?.classList.toggle('-translate-x-full');
+        syncSidebarToggle(sidebarPanel);
         return;
     }
 
@@ -59,6 +67,7 @@ document.addEventListener('click', (event) => {
 
     if (sidebarPanel && window.matchMedia('(max-width: 1023px)').matches && !sidebarPanel.contains(event.target)) {
         sidebarPanel.classList.add('-translate-x-full');
+        syncSidebarToggle(sidebarPanel);
     }
 });
 
