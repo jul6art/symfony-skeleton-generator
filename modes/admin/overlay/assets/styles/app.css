@@ -38,3 +38,34 @@
         @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
     }
 }
+
+/*
+ * Les cibles tactiles : 44 px sous le doigt, sous `lg` ou sur un écran tactile — le bureau ne bouge pas d'un pixel.
+ * Mesuré à 390 px : boutons et liens du menu 36, champs 38, liens de langue 24, icônes d'une ligne 30.
+ *
+ * ⚠️ Écrit en CSS, hors de `@layer components` : une utilitaire posée à côté d'un composant le bat, et c'est la règle
+ * tactile qui doit gagner. `touch-target` sert aux liens qui ne sont ni `.btn` ni `.nav-link` (la marque, la langue) ;
+ * une case garde sa taille à l'œil, c'est son libellé qui prend la hauteur.
+ */
+@media (pointer: coarse), (max-width: 1023px) {
+    .btn,
+    .nav-link,
+    .touch-target {
+        min-height: 2.75rem;
+        min-width: 2.75rem;
+    }
+
+    .touch-target {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    input:not([type="hidden"], [type="checkbox"], [type="radio"]),
+    select,
+    textarea,
+    label:has(> input[type="checkbox"]),
+    label:has(> input[type="radio"]) {
+        min-height: 2.75rem;
+    }
+}
