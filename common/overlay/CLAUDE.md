@@ -273,6 +273,30 @@ Règles qui en découlent :
 - Rôles : `User::ROLE_USER` (implicite, ajouté par `getRoles()`) et
   `User::ROLE_ADMIN` — utiliser les constantes, pas des chaînes.
 
+## Créer une entité et son CRUD — `jul6art/crud-bundle`
+
+Une entité nouvelle ne s'entoure pas à la main : `jul6art/crud-bundle` écrit ce que le mode
+**{{MODE}}** demande autour d'elle (contrôleur, formulaire, écrans, API, voter ou codes de
+permission, traductions, fixtures, tests), à partir de son mapping. Le mode est dans
+`config/packages/crud.yaml`, sous `when@dev:` (le bundle n'est chargé qu'en `dev` et `test`).
+
+1. **L'entité d'abord**, à la main ou par `make:entity` : mapping, contraintes symétriques du mapping
+   (`nullable: false` → `NotBlank`/`NotNull`, `length` → `Length(max:)`), clés étrangères nommées.
+   La commande lit ce mapping ; une contrainte manquante est signalée, jamais ajoutée.
+2. **Le plan** : `make crud ENTITY=Contact ARGS="--dry-run"` (ajouter `--print` pour voir chaque
+   fichier). Il liste ce qui sera créé, sauté (un fichier qui existe n'est jamais écrasé), ajouté à
+   un fichier existant, et les extraits à coller.
+3. **L'écriture** : `make crud ENTITY=Contact`, puis coller les extraits (politique des rôles,
+   entrée de menu… : ce que la commande n'écrit jamais), puis la migration (`make db-diff`).
+4. **`make qa`** : le code généré passe la porte tel quel ; un rouge est un défaut du bundle, à
+   signaler plutôt qu'à corriger dans le fichier généré.
+
+Options utiles : `ARGS="--with=manager,factory,event,entity_listener,event_listener"` (briques en
+option), `--only=tests` (un groupe), `--tenant=organization`, `--module=Crm`. Pour changer ce qui
+est généré — un modèle, un chemin, une brique en plus — un projet écrit ses modèles dans
+`crud/templates/` et ses préréglages dans `crud.yaml` : `bin/console jul6art:crud:debug` montre le
+préréglage résolu, la référence est `vendor/jul6art/crud-bundle/docs/templates.md`.
+
 ## Conventions
 
 - `declare(strict_types=1);` dans tous les fichiers PHP.

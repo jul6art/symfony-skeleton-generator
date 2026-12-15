@@ -306,6 +306,15 @@ Since `composer` is not installed globally on this machine, everything goes
 through `symfony composer`. If the `php` on the `PATH` is broken, the script
 automatically looks for the most recent PHP ≥ 8.6 in the Homebrew directories.
 
+## The CRUD of an entity — `jul6art/crud-bundle`
+
+Every mode installs [`jul6art/crud-bundle`](https://github.com/jul6art/crud-bundle) as a dev
+dependency and names its mode in `config/packages/crud.yaml` (under `when@dev:`, the bundle being
+loaded in `dev` and `test` only). `make crud ENTITY=Contact` then writes, around an entity, what the
+mode asks for — the five surfaces of a datatable, the form, the screens and the permission codes in
+`backoffice`, the resource and its voter in `api-platform`, and so on — every file proven by the
+project's own `make qa`. The generated `CLAUDE.md` says how to use it.
+
 ## DevTools — every project is born documented
 
 Every mode installs [`jul6art/devtools`](https://github.com/jul6art/devtools) as

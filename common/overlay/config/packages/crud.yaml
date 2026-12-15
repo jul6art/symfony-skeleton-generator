@@ -1,0 +1,7 @@
+# jul6art/crud-bundle — `make crud ENTITY=Contact` writes the CRUD of an entity for this mode.
+#
+# ⚠️ Under `when@dev:`: the bundle is a development tool, loaded in `dev` and `test` only. A `crud:`
+# key read in `prod` would be refused, there being no extension to read it.
+when@dev:
+    crud:
+        mode: {{MODE}}

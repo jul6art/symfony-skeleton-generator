@@ -45,6 +45,9 @@ db-reset: ## Recrée la base à zéro (destructif)
 	$(CONSOLE) doctrine:database:drop --force --if-exists
 	$(MAKE) db-create db-migrate
 
+crud: ## Génère le CRUD d'une entité selon le mode du projet — ENTITY=Contact, ARGS="--dry-run" pour le plan seul
+	$(CONSOLE) jul6art:make:crud $(ENTITY) $(ARGS)
+
 fixtures: ## Recharge les fixtures
 	$(CONSOLE) doctrine:fixtures:load --no-interaction
 

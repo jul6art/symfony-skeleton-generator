@@ -32,6 +32,12 @@ ce qu'ils portent est l'erreur la plus coûteuse de cet écosystème, parce qu'e
 
 ### Créer un écran de liste
 
+`make crud ENTITY=<Entité>` écrit les cinq surfaces ci-dessous (et le formulaire, les écrans, le menu,
+les codes de permission, les tests) : la liste qui suit est ce qu'il faut savoir pour les relire et
+les faire évoluer. La commande affiche aussi la ligne à coller dans `providers()` de
+`tests/DataTable/SortFieldMappingTest.php` et `DateRangeFilterMappingTest.php` : la liste y reste
+explicite, pour qu'un oubli se voie en revue.
+
 1. Une classe `App\DataTable\<Entité>DataTableConfigProvider` étendant
    `Jul6Art\DatatableBundle\DataTable\AbstractDataTableConfigProvider`. Utilisez les aides
    (`column()`, `staticFilter()`, `apiFilter()`, `linkAction()`, `bulkDeleteAction()`) : chaque
