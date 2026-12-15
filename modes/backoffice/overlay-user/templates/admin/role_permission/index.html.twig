@@ -48,7 +48,9 @@
                         <span class="font-mono text-xs text-slate-400 dark:text-slate-500">{{ resource }}</span>
                     </div>
 
-                    <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
+                    {# `overflow-x-auto` et non `overflow-hidden` : à 390 le tableau défile dans sa boîte, la colonne de droite
+                       reste atteignable. #}
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
                         <table class="w-full text-xs">
                             <thead class="bg-slate-50 dark:bg-slate-700/50">
                                 <tr>
