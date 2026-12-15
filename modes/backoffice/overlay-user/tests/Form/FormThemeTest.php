@@ -236,7 +236,7 @@ final class FormThemeTest extends WebTestCase
 
         $crawler = $client->request('GET', '/admin/users/new');
         self::assertStringContainsString('form--first-error', (string) $crawler->filter('form[name="user"]')->attr('data-controller'));
-        self::assertFileExists(dirname(__DIR__, 2).'/assets/controllers/form/first_error_controller.js');
+        self::assertFileExists(dirname(__DIR__, 2).'/assets/controllers/form/first-error_controller.js');
     }
 
     /** Un champ à aide la désigne aussi (`{id}_help`), comme le `form_row` de Symfony. */
