@@ -14,6 +14,7 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints as Assert;
 
 use function array_filter;
 
@@ -21,8 +22,8 @@ use function array_filter;
  * Création et édition d'un compte, côté administration.
  *
  * `require_password` distingue les deux usages : à la création il faut un mot de passe, à l'édition
- * le laisser vide veut dire « inchangé ». C'est le contrôleur qui applique la règle — le formulaire
- * ne fait qu'exprimer l'obligation.
+ * le laisser vide veut dire « inchangé ». Le formulaire tient la règle par ses contraintes : `required` n'est
+ * qu'un attribut HTML, et sans elles un compte se créait avec le hachage de la chaîne vide.
  *
  * @extends AbstractType<User>
  */
@@ -53,6 +54,13 @@ final class UserType extends AbstractType
                 'required' => true === $options['require_password'],
                 'mapped' => true,
                 'help' => true === $options['require_password'] ? null : 'user.help.password_unchanged',
+                // ⚠️ `required` ne valide RIEN côté serveur. `NotBlank` à la création seulement — en modification, vide
+                // veut dire « inchangé ». `Length` dans les deux cas (il ignore la chaîne vide) : la politique de
+                // `ChangePasswordFormType`, 12 caractères au moins.
+                'constraints' => [
+                    ...(true === $options['require_password'] ? [new Assert\NotBlank(message: 'password.not_blank')] : []),
+                    new Assert\Length(min: 12, max: 4096, minMessage: 'password.too_short'),
+                ],
             ])
             ->add('roles', ChoiceType::class, [
                 'label' => 'user.field.roles',
