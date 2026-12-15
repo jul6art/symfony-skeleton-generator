@@ -67,7 +67,7 @@
 #}
 {% block admin_sidebar_brand %}
     <div class="h-14 flex items-center px-3 border-b border-slate-200 dark:border-slate-700">
-        <a href="{{ path(admin_branding().homeRoute) }}" class="block w-full">
+        <a href="{{ path(admin_branding().homeRoute) }}" class="admin-sidebar-brand block w-full">
             {% if admin_branding().hasLogo %}
                 <img src="{{ asset(admin_branding().logo) }}"
                      alt="{{ admin_branding().name }}"
