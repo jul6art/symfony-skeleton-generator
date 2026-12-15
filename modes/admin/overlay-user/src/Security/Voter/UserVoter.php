@@ -6,6 +6,7 @@ namespace App\Security\Voter;
 
 use Jul6Art\AuthBundle\Entity\User;
 use Jul6Art\CoreBundle\Security\Voter\AbstractVoter;
+use Override;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
@@ -16,21 +17,33 @@ use Symfony\Component\Security\Core\User\UserInterface;
  * même si le projet n'expose pas encore toutes les actions — une nouvelle route
  * nomme un attribut existant plutôt que d'en inventer un.
  *
- * Un compte en sujet — ou aucun, pour la liste et la création.
+ * Un compte en sujet — ou, pour la liste et la création, la CLASSE `User` : c'est ce
+ * qu'EasyAdmin passe aux actions sans ligne (INDEX, NEW). Sans les deux surcharges en bas de
+ * classe, le voter s'abstenait sur une chaîne, et l'administrateur recevait 403 sur sa propre
+ * liste de comptes (trouvé le 2026-12-15 en générant un CRUD avec jul6art/crud-bundle).
  *
- * @extends AbstractVoter<string, User|null>
+ * @extends AbstractVoter<string, User|string|null>
  */
 final class UserVoter extends AbstractVoter
 {
-    public const LIST = 'USER_LIST';
+    public const string LIST = 'USER_LIST';
 
-    public const VIEW = 'USER_VIEW';
+    public const string VIEW = 'USER_VIEW';
 
-    public const CREATE = 'USER_CREATE';
+    public const string CREATE = 'USER_CREATE';
 
-    public const EDIT = 'USER_EDIT';
+    public const string EDIT = 'USER_EDIT';
 
-    public const DELETE = 'USER_DELETE';
+    public const string DELETE = 'USER_DELETE';
+
+    /**
+     * EasyAdmin passe la classe de l'entité, et non une ligne, pour INDEX et NEW.
+     */
+    #[Override]
+    public function supportsType(string $subjectType): bool
+    {
+        return 'string' === $subjectType || parent::supportsType($subjectType);
+    }
 
     protected function attributes(): array
     {
@@ -56,6 +69,12 @@ final class UserVoter extends AbstractVoter
             self::DELETE => $isAdmin && $subject instanceof User && !$this->isSelf($subject, $user),
             default => false,
         };
+    }
+
+    #[Override]
+    protected function supportsSubject(mixed $subject): bool
+    {
+        return User::class === $subject || parent::supportsSubject($subject);
     }
 
     private function isSelf(mixed $subject, UserInterface $user): bool

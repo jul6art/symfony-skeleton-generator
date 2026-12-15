@@ -27,6 +27,17 @@ final class UserVoterTest extends TestCase
         self::assertTrue($this->granted($this->administrator(), UserVoter::LIST));
     }
 
+    /**
+     * EasyAdmin passe la classe `User` aux actions sans ligne (liste, création) : sans réponse sur
+     * ce sujet, l'administrateur recevait 403 sur /admin/user.
+     */
+    public function testTheListAndTheCreationAreDecidedOnTheClassEasyAdminPasses(): void
+    {
+        self::assertTrue($this->granted($this->administrator(), UserVoter::LIST, User::class));
+        self::assertTrue($this->granted($this->administrator(), UserVoter::CREATE, User::class));
+        self::assertFalse($this->granted($this->member(), UserVoter::LIST, User::class));
+    }
+
     public function testAnAccountIsReadableByItsOwnerAndByAnAdministrator(): void
     {
         $member = $this->member();
