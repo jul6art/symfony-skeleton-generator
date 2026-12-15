@@ -28,9 +28,13 @@ final class ChangePasswordFormType extends AbstractType
                 'label' => 'profile.password.current',
                 'mapped' => false,
                 'attr' => ['autocomplete' => 'current-password'],
+                // `Sequentially` : `UserPassword` ne juge que ce qui a été tapé. Ensemble, un champ vide recevait aussi
+                // « ne correspond pas à votre mot de passe actuel » — deux messages pour une seule faute.
                 'constraints' => [
-                    new Assert\NotBlank(message: 'password.not_blank'),
-                    new SecurityAssert\UserPassword(message: 'password.current_invalid'),
+                    new Assert\Sequentially([
+                        new Assert\NotBlank(message: 'password.not_blank'),
+                        new SecurityAssert\UserPassword(message: 'password.current_invalid'),
+                    ]),
                 ],
             ])
             ->add('plainPassword', PlainPasswordType::class, [
