@@ -18,6 +18,7 @@ use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
+use function dirname;
 use function sprintf;
 
 /**
@@ -193,6 +194,66 @@ final class FormThemeTest extends WebTestCase
 
         // L'interrupteur du compte actif reste ce qu'il est : le thème ne le casse pas au passage.
         self::assertSame(1, $crawler->filter('input.toggle-switch-input')->count());
+    }
+
+    /**
+     * Un champ en erreur DÉSIGNE son message (`aria-describedby`), et le message est annoncé (`role="alert"`) : le thème
+     * remplaçait le `form_row` de Symfony, qui fait ce lien, sans le refaire.
+     */
+    public function testAnInvalidFieldPointsToItsErrorAndTheErrorIsAnnounced(): void
+    {
+        $client = self::createClient();
+        $client->disableReboot();
+        $this->createSchema();
+        $client->loginUser($this->createUser(UserRoles::ROLE_SUPER_ADMIN));
+
+        $crawler = $client->request('GET', '/admin/users/new');
+        $crawler = $client->submit($crawler->filter('form[name="user"]')->form());
+        self::assertResponseStatusCodeSame(422);
+
+        $invalid = $crawler->filter('[aria-invalid="true"]');
+        self::assertGreaterThan(0, $invalid->count());
+        $invalid->each(static function (Crawler $field) use ($crawler): void {
+            $describedBy = (string) $field->attr('aria-describedby');
+            self::assertNotSame('', $describedBy, sprintf('« %s » est en erreur sans désigner son message.', $field->attr('name')));
+            $errors = $crawler->filter('#'.explode(' ', $describedBy)[0]);
+            self::assertSame(1, $errors->count(), sprintf('« %s » désigne « %s », absent de la page.', $field->attr('name'), $describedBy));
+            self::assertNotSame('', trim($errors->text()));
+            self::assertSame(1, $errors->closest('[role="alert"]')?->count(), 'L\'erreur est annoncée.');
+        });
+    }
+
+    /**
+     * Chaque formulaire du thème monte `form--first-error` (admin-bundle ≥ 1.53) : après un refus, le curseur attend
+     * dans le premier champ en erreur, au lieu de `<body>`. Le contrôleur ne fait rien sur un formulaire sans erreur.
+     */
+    public function testEveryFormMountsTheFirstErrorController(): void
+    {
+        $client = self::createClient();
+        $client->disableReboot();
+        $this->createSchema();
+        $client->loginUser($this->createUser(UserRoles::ROLE_SUPER_ADMIN));
+
+        $crawler = $client->request('GET', '/admin/users/new');
+        self::assertStringContainsString('form--first-error', (string) $crawler->filter('form[name="user"]')->attr('data-controller'));
+        self::assertFileExists(dirname(__DIR__, 2).'/assets/controllers/form/first_error_controller.js');
+    }
+
+    /** Un champ à aide la désigne aussi (`{id}_help`), comme le `form_row` de Symfony. */
+    public function testAFieldPointsToItsHelp(): void
+    {
+        $client = self::createClient();
+        $client->disableReboot();
+        $this->createSchema();
+        $admin = $this->createUser(UserRoles::ROLE_SUPER_ADMIN);
+        $client->loginUser($admin);
+
+        $crawler = $client->request('GET', sprintf('/admin/users/%d/edit', $admin->getId()));
+        self::assertResponseIsSuccessful();
+        $field = $crawler->filter('#user_plainPassword');
+        self::assertSame(1, $field->count());
+        self::assertStringContainsString('user_plainPassword_help', (string) $field->attr('aria-describedby'));
+        self::assertSame(1, $crawler->filter('#user_plainPassword_help')->count());
     }
 
     /** Un champ en erreur porte `form-control-error` — la classe existe et n'était jamais posée. */

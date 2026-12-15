@@ -29,7 +29,23 @@
     marque ses lignes (un `data-*` que lit un contrôleur Stimulus, une classe) perdait sa marque
     sans erreur. Constaté sur devinthehood (`BlockType`, `data-block-type`), le 2026-10-09.
 #}
+{#
+    ⚠️ Les descriptions d'un champ : ses erreurs puis son aide, désignées par `aria-describedby` — ce que fait le
+    `form_row` de Symfony (`form_div_layout`), que celui-ci remplace. Sans elles, un lecteur d'écran lisait « champ
+    invalide » sans le message. Un `aria-describedby` passé par l'appelant (une note sous le champ) s'y ajoute, il
+    n'est pas écrasé. `form_control`, la dropzone, la grille de choix et l'interrupteur lisent `described_by`.
+#}
+{#
+    Chaque formulaire monte `form--first-error` (admin-bundle ≥ 1.53) : après un refus, le curseur attend dans le premier
+    champ en erreur, au lieu de `<body>`. Ajouté à ce que l'appelant monte déjà, jamais à sa place.
+#}
+{% block form_start %}
+    {% set attr = attr|merge({'data-controller': ((attr['data-controller']|default('')) ~ ' form--first-error')|trim}) %}
+    {{ parent() }}
+{% endblock %}
+
 {% block form_row %}
+    {% set described_by = ((errors|length > 0 ? [id ~ '_errors'] : [])|merge(help is not empty ? [id ~ '_help'] : [])|merge(attr['aria-describedby'] is defined ? [attr['aria-describedby']] : []))|join(' ') %}
     {% if 'hidden' in form.vars.block_prefixes %}
         {{ form_widget(form) }}
     {% else %}
@@ -61,7 +77,7 @@
     {{ form_widget(form, {attr: {
         class: 'form-control' ~ (has_errors ? ' form-control-error' : ''),
         'aria-invalid': has_errors ? 'true' : 'false',
-    }}) }}
+    }|merge(described_by|default('') is not empty ? {'aria-describedby': described_by} : {})}) }}
 {% endblock %}
 
 {#
@@ -70,7 +86,7 @@
     stylé, ça se voit immédiatement. Les jetons `.role-choice-*` viennent d'`admin-bundle`.
 #}
 {% block form_choice_grid %}
-    <div class="role-choice-grid" role="group">
+    <div class="role-choice-grid" role="group"{% if described_by|default('') is not empty %} aria-describedby="{{ described_by }}"{% endif %}>
         {% for choice in form %}
             <label class="role-choice-item" for="{{ choice.vars.id }}">
                 {{ form_widget(choice, {attr: {class: 'role-choice-input'}}) }}
@@ -122,7 +138,7 @@
             class: 'dropzone-input',
             'data-form--dropzone-target': 'input',
             'data-action': 'change->form--dropzone#onChange',
-        }}) }}
+        }|merge(described_by|default('') is not empty ? {'aria-describedby': described_by} : {})}) }}
     </div>
 {% endblock %}
 
@@ -169,9 +185,13 @@
     <input type="checkbox" {{ block('widget_attributes') }}{% if value is defined %} value="{{ value }}"{% endif %}{% if checked %} checked="checked"{% endif %}>
 {% endblock %}
 
+{#
+    `id` : le champ le désigne (`aria-describedby`) ; `role="alert"` : rendu après une soumission, le message est
+    annoncé sans que le lecteur cherche.
+#}
 {% block form_errors %}
     {% if errors|length > 0 %}
-        <ul class="mt-1 space-y-0.5">
+        <ul id="{{ id }}_errors" class="mt-1 space-y-0.5" role="alert">
             {% for error in errors %}
                 <li class="form-error">{{ error.message }}</li>
             {% endfor %}
@@ -181,7 +201,7 @@
 
 {% block form_help %}
     {% if help is not empty %}
-        <p class="form-help">{{ help|trans({}, translation_domain) }}</p>
+        <p id="{{ id }}_help" class="form-help">{{ help|trans({}, translation_domain) }}</p>
     {% endif %}
 {% endblock %}
 
@@ -193,11 +213,12 @@
 #}
 {% block checkbox_row %}
     {% set label_text = label is not empty ? label|trans({}, translation_domain) : name|humanize %}
+    {% set described_by = ((errors|length > 0 ? [id ~ '_errors'] : [])|merge(help is not empty ? [id ~ '_help'] : []))|join(' ') %}
 
     <div{% with {attr: row_attr|merge({class: ('form-field form-field-checkbox ' ~ row_attr.class|default(''))|trim})} %}{{ block('attributes') }}{% endwith %}>
         <label class="toggle-row" for="{{ id }}">
             <span class="toggle-switch">
-                {{ form_widget(form, {attr: {class: 'toggle-switch-input'}}) }}
+                {{ form_widget(form, {attr: {class: 'toggle-switch-input'}|merge(described_by is not empty ? {'aria-describedby': described_by} : {})}) }}
                 <span class="toggle-switch-track"></span>
             </span>
             <span class="toggle-label">
