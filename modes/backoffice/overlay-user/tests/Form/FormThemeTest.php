@@ -256,6 +256,26 @@ final class FormThemeTest extends WebTestCase
         self::assertSame(1, $crawler->filter('#user_plainPassword_help')->count());
     }
 
+    /**
+     * Le navigateur sait quel champ attend le mot de passe ACTUEL et lequel un NOUVEAU : sans `autocomplete`, un
+     * gestionnaire de mots de passe proposait l'ancien dans « Nouveau ».
+     */
+    public function testEveryPasswordFieldSaysWhichPasswordItWants(): void
+    {
+        $client = self::createClient();
+        $client->disableReboot();
+        $this->createSchema();
+        $client->loginUser($this->createUser(UserRoles::ROLE_SUPER_ADMIN));
+
+        $crawler = $client->request('GET', '/admin/account/password');
+        self::assertSame('current-password', $crawler->filter('#change_password_form_currentPassword')->attr('autocomplete'));
+        self::assertSame('new-password', $crawler->filter('#change_password_form_plainPassword_first')->attr('autocomplete'));
+        self::assertSame('new-password', $crawler->filter('#change_password_form_plainPassword_second')->attr('autocomplete'));
+
+        $crawler = $client->request('GET', '/admin/users/new');
+        self::assertSame('new-password', $crawler->filter('#user_plainPassword')->attr('autocomplete'));
+    }
+
     /** Un champ en erreur porte `form-control-error` — la classe existe et n'était jamais posée. */
     public function testAnInvalidFieldCarriesTheErrorClass(): void
     {

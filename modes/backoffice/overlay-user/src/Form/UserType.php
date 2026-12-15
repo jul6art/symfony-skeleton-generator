@@ -48,6 +48,8 @@ final class UserType extends AbstractType
             ->add('email', CustomEmailType::class, ['empty_data' => '', 'label' => 'user.field.email'])
             ->add('plainPassword', CustomPasswordType::class, [
                 'label' => 'user.field.password',
+                // Le mot de passe d'un AUTRE compte : le navigateur ne doit pas y proposer le sien.
+                'attr' => ['autocomplete' => 'new-password'],
                 'required' => true === $options['require_password'],
                 'mapped' => true,
                 'help' => true === $options['require_password'] ? null : 'user.help.password_unchanged',

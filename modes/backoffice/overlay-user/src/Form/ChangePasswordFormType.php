@@ -28,8 +28,11 @@ final class ChangePasswordFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
+            // `autocomplete` : le navigateur sait quel champ attend le mot de passe actuel et lesquels un nouveau — un
+            // gestionnaire de mots de passe ne propose plus l'ancien dans « Nouveau ».
             ->add('currentPassword', CustomPasswordType::class, [
                 'label' => 'security.change_password.current',
+                'attr' => ['autocomplete' => 'current-password'],
                 'mapped' => false,
                 'constraints' => [
                     new Assert\NotBlank(message: 'password.not_blank'),
@@ -39,8 +42,8 @@ final class ChangePasswordFormType extends AbstractType
             ->add('plainPassword', RepeatedType::class, [
                 'type' => CustomPasswordType::class,
                 'invalid_message' => 'password.mismatch',
-                'first_options' => ['label' => 'security.change_password.new'],
-                'second_options' => ['label' => 'security.change_password.confirm'],
+                'first_options' => ['label' => 'security.change_password.new', 'attr' => ['autocomplete' => 'new-password']],
+                'second_options' => ['label' => 'security.change_password.confirm', 'attr' => ['autocomplete' => 'new-password']],
                 'constraints' => [
                     new Assert\NotBlank(message: 'password.not_blank'),
                     new Assert\Length(min: 12, max: 4096, minMessage: 'password.too_short'),
