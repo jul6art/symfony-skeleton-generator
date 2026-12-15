@@ -38,15 +38,25 @@ datatable:
     processing: Processing…
     search: 'Search:'
     length_menu: Show _MENU_ entries
-    info: Showing _START_ to _END_ of _TOTAL_ entries
+    info: Showing _START_ to _END_ of _TOTAL_ _ENTRIES-TOTAL_
     info_empty: Showing 0 to 0 of 0 entries
+    entries:
+      one: entry
+      other: entries
     info_filtered: (filtered from _MAX_ total entries)
     loading: Loading…
     zero_records: No matching records found
     empty_table: No data available
     aria:
-      sort_ascending: ': activate to sort column ascending'
-      sort_descending: ': activate to sort column descending'
+      orderable: ': activate to sort'
+      orderable_reverse: ': activate to reverse the sort'
+      orderable_remove: ': activate to remove the sort'
+      paginate:
+        first: First page
+        previous: Previous page
+        next: Next page
+        last: Last page
+      paging: Pagination
 
   filters: Filters
   filter_apply: Apply
