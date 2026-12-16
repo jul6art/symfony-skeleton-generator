@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Rector\CodeQuality\Rector\ClassMethod\LocallyCalledStaticMethodToNonStaticRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPublicMethodParameterRector;
@@ -29,7 +28,8 @@ return RectorConfig::configure()
         codeQuality: true,
         typeDeclarations: true,
         privatization: true,
-        earlyReturn: true,
+        // codingStyle : depuis Rector 2.9, earlyReturn est déprécié et ses règles vivent dans codeQuality et codingStyle.
+        codingStyle: true,
         doctrineCodeQuality: true,
         symfonyCodeQuality: true,
     )
@@ -37,9 +37,7 @@ return RectorConfig::configure()
     ->withComposerBased(doctrine: true, symfony: true, phpunit: true)
     ->withImportNames(importShortClasses: false, removeUnusedImports: true)
     ->withSkip([
-        // Les deux exceptions des bundles. Un utilitaire statique appelé depuis une méthode
-        // d'instance reste statique ; `eraseCredentials()` ne quitte `UserInterface` qu'avec Symfony 8.
-        LocallyCalledStaticMethodToNonStaticRector::class,
+        // L'exception des bundles : `eraseCredentials()` ne quitte `UserInterface` qu'avec Symfony 8.
         RemoveEraseCredentialsRector::class,
         // ⚠️ Les huit règles suivantes changent le COMPORTEMENT : constatées sur les neuf applications
         // nées de ce squelette, le 2026-11-11, sans que PHPStan ni les tests ne voient toujours rien.
