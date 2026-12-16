@@ -9,7 +9,6 @@
  * L'ORDRE fait les couches : ce qui vient entre `components` et `utilities` est surchargeable par
  * une classe utilitaire, ce qui vient après ne l'est plus. Déplacer une ligne d'ici change la
  * spécificité de tout ce qu'elle apporte. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 @import '@fortawesome/fontawesome-free/css/all.min.css';
 
 @import 'tailwindcss/base';

@@ -8,6 +8,13 @@ import { trans } from './translator';
 registerTranslator(trans);
 
 import './bootstrap';
+// Inter, la police `sans` du preset d'admin-bundle, servie par le build : chargée depuis Google Fonts, chaque page
+// envoyait son adresse chez un tiers, et la CSP (`font-src 'self'`) le signalait (`NoExternalResourceTest`).
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/inter/800.css';
 import './styles/app.css';
 import './datatable/renderers';
 

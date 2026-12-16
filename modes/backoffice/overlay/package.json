@@ -3,6 +3,7 @@
     "license": "UNLICENSED",
     "private": true,
     "dependencies": {
+        "@fontsource/inter": "^5.3.2",
         "@fortawesome/fontawesome-free": "^7.2.0",
         "@hotwired/stimulus": "^3.2.2",
         "datatables.net-dt": "^2.3.7",
