@@ -31,6 +31,7 @@ dataflow:
       impact: '%total% ligne : %creations% à créer, %updates% à mettre à jour.|%total% lignes : %creations% à créer, %updates% à mettre à jour.'
       updates_warning: 'Les enregistrements existants seront remplacés par les valeurs du fichier.'
     error:
+      no_file: 'Choisissez un fichier CSV.'
       upload_failed: 'Le fichier n''a pas pu être déposé. Réessayez.'
       file_too_large: 'Le fichier est trop lourd.'
       invalid_mime: 'Ce fichier n''est pas un fichier CSV.'
