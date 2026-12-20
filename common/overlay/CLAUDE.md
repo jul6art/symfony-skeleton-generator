@@ -340,6 +340,16 @@ préréglage résolu, la référence est `vendor/jul6art/crud-bundle/docs/templa
 - ⚠️ **Une classe ne dépasse pas 500 lignes**, docbloc compris (l'en-tête du fichier ne compte pas) : au-delà,
   elle fait plusieurs choses, et se découpe en classes à elles. PHPStan le refuse (`devtools.classLength`,
   DevTools ≥ 3.8) ; entités, fixtures, tests et migrations ne sont pas mesurés.
+- ⚠️ **Des vignettes par LiipImagine : le format dans le filtre, son extension dans le fichier.** Jamais
+  `webp.generate: true` seul : `imagine_filter` écrit alors TOUJOURS l'adresse de résolution
+  (`/media/cache/resolve/…`), pour que PHP choisisse entre WebP et l'original, et chaque vignette passe par PHP à
+  chaque visite — une page de 80 vignettes, en HTTP/2, a occupé les 16 processus d'un pool (2026-12-20). Le format
+  s'impose dans le filtre (`default_filter_set_settings: { format: webp }`), et le `FormatExtensionResolver` de
+  LiipImagine range le fichier sous l'extension de ce format (`cache: format_aware`, un service autour de
+  `liip_imagine.cache.resolver.default`, étiqueté `liip_imagine.cache.resolver`) : sans lui, du WebP vit sous un
+  nom en `.jpg`, que le serveur annonce `image/jpeg` (2026-12-21). Un test vérifie que l'adresse d'une vignette
+  finit par `.webp`. Un projet qui garde `webp.generate` (l'original pour un navigateur sans WebP) sert le fichier
+  déjà en cache sans PHP, par une règle de `public/.htaccess` (modèle : devinlive).
 
 ## Definition of done
 
