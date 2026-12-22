@@ -298,6 +298,9 @@ if [ "$NO_EXTRAS" = 0 ]; then
     # explicite, composer le bloque et PHPStan perd ses extensions (le
     # phpstan.dist.neon du skeleton s'appuie dessus).
     run symfony composer config --no-plugins allow-plugins.phpstan/extension-installer true
+    # Celui de Mate relancerait « mate discover » à chaque composer install, déploiement compris : common/mate.sh
+    # le fait une fois, et `vendor/bin/mate discover` après une mise à jour.
+    run symfony composer config --no-plugins allow-plugins.symfony/ai-mate-composer-plugin false
 
     USER_PKGS=""
     if [ "$USER_MANAGEMENT" = 1 ]; then USER_PKGS="$MODES_DIR/$MODE/packages-user.txt"; fi
@@ -406,6 +409,10 @@ if [ "$NO_EXTRAS" = 0 ]; then
     log "DevTools — la carte des workflows"
     if [ "$DRY_RUN" = 0 ]; then
         PROJECT_DIR="$PROJECT_DIR" bash "$COMMON_DIR/devtools.sh"
+    fi
+    log "Symfony AI Mate — l'agent de code interroge l'application"
+    if [ "$DRY_RUN" = 0 ]; then
+        PROJECT_DIR="$PROJECT_DIR" bash "$COMMON_DIR/mate.sh"
     fi
 fi
 

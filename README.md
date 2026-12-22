@@ -341,6 +341,14 @@ command. The generated `CLAUDE.md` points at `docs/workflows/workflows.md`,
 the map to read before modifying a workflow, and the `Makefile` gains
 `make docs` and `make docs-check`. `--no-extras` installs none of it.
 
+## Symfony AI Mate — the agent asks the application
+
+Every mode also installs [`symfony/ai-mate`](https://symfony.com/doc/current/ai/components/mate.html),
+[`jul6art/doctrine-mcp`](https://github.com/jul6art/doctrine-mcp) and
+[`jul6art/agent-skills-for-symfony`](https://github.com/jul6art/agent-skills-for-symfony) as dev dependencies.
+`common/mate.sh` runs last, before the first commit: `mate init` then `mate discover`, which write `mate/`,
+`AGENTS.md` and `.agents/skills/`. After an update of one of these packages: `vendor/bin/mate discover`.
+
 ## Placeholders
 
 Usable in any overlay file:
@@ -358,6 +366,7 @@ common/
   overlay/                # files copied into every project
   post-install.sh         # (optional) post-generation hook
   devtools.sh             # the workflow map, after every hook, before the first commit
+  mate.sh                 # Symfony AI Mate, right after it
 modes/
   web/
     mode.conf             # DESCRIPTION + SYMFONY_NEW_FLAGS

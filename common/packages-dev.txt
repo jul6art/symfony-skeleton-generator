@@ -11,9 +11,12 @@ phpstan/extension-installer
 phpstan/phpstan-symfony
 phpstan/phpstan-doctrine
 spaze/phpstan-disallowed-calls:^4.15  # la garde des contrôleurs : EntityManagerInterface refusé dans un contrôleur (phpstan.dist.neon)
-jul6art/devtools:^3.10              # la carte des workflows, les hooks, le serveur MCP de Claude Code, la garde de taille des classes et la règle de l'horloge
-jul6art/crud-bundle:^1.0           # make crud : le CRUD d'une entité selon le mode du projet (config/packages/crud.yaml)
+jul6art/devtools:^3.14              # la carte des workflows, les hooks, le serveur MCP de Claude Code, la garde de taille des classes et la règle de l'horloge
+jul6art/crud-bundle:^1.1           # make crud : le CRUD d'une entité selon le mode du projet (config/packages/crud.yaml)
 mcp/sdk:^0.9                        # le serveur MCP de DevTools (bin/console devtools:mcp:serve)
+symfony/ai-mate:^0.15               # l'agent de code interroge l'application (common/mate.sh)
+jul6art/doctrine-mcp:^1.0           # le mapping Doctrine réel, lu par Mate, sans jamais une ligne de table
+jul6art/agent-skills-for-symfony:^1.0  # les bonnes pratiques Symfony en skills, installées par Mate
 
 # Suggestions :
 # dama/doctrine-test-bundle
