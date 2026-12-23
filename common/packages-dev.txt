@@ -15,7 +15,7 @@ jul6art/devtools:^3.14              # la carte des workflows, les hooks, le serv
 jul6art/crud-bundle:^1.1           # make crud : le CRUD d'une entité selon le mode du projet (config/packages/crud.yaml)
 mcp/sdk:^0.9                        # le serveur MCP de DevTools (bin/console devtools:mcp:serve)
 symfony/ai-mate:^0.15               # l'agent de code interroge l'application (common/mate.sh)
-jul6art/doctrine-mcp:^1.0           # le mapping Doctrine réel, lu par Mate, sans jamais une ligne de table
+jul6art/doctrine-mcp:^1.1           # le mapping Doctrine réel, lu par Mate, sans jamais une ligne de table
 jul6art/agent-skills-for-symfony:^1.0  # les bonnes pratiques Symfony en skills, installées par Mate
 
 # Suggestions :
