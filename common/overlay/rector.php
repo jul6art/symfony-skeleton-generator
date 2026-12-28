@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
-use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPublicMethodParameterRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Php80\Rector\Ternary\TernaryToNullsafeCoalesceRector;
 use Rector\Renaming\Rector\MethodCall\RenameMethodRector;
@@ -57,9 +56,6 @@ return RectorConfig::configure()
         // Elle retire le cast ET ses parenthèses : `$a !== (string) ($b ?? '')` devenait
         // `$a !== $b ?? ''`, que PHP lit `($a !== $b) ?? ''`.
         RecastingRemovalRector::class,
-        // Elle retire aussi l'ARGUMENT à chaque appel, effet de bord compris : un `get()` du
-        // conteneur passé en argument ne construisait plus le service qu'un test attendait.
-        RemoveUnusedPublicMethodParameterRector::class,
         // `#[Autowire('%kernel.project_dir%/var/x/%kernel.environment%')]` devenait
         // `#[Autowire(param: 'kernel.environment')]` : juste sur un `%param%` seul, faux sur une
         // chaîne composée.
