@@ -16,6 +16,8 @@ use Twig\Environment;
 
 use function dirname;
 use function explode;
+use function file_get_contents;
+use function preg_match;
 use function sprintf;
 
 /**
@@ -30,7 +32,11 @@ final class FirstErrorThemeTest extends KernelTestCase
     public function testEveryFormMountsTheFirstErrorController(): void
     {
         self::assertMatchesRegularExpression('/<form[^>]*\sdata-controller="form--first-error"/', $this->render($this->form()));
-        self::assertFileExists(dirname(__DIR__, 2).'/assets/controllers/form/first_error_controller.js');
+        $controller = dirname(__DIR__, 2).'/assets/controllers/form/first_error_controller.js';
+        self::assertFileExists($controller);
+        // Un renvoi vers core-bundle : si le bundle déplaçait son contrôleur, AssetMapper n'en dirait rien qu'à l'écran.
+        self::assertSame(1, preg_match("/from '([^']+)'/", (string) file_get_contents($controller), $import));
+        self::assertFileExists(dirname($controller).'/'.($import[1] ?? ''));
     }
 
     public function testTheControllerACallerMountsIsKept(): void
@@ -53,7 +59,7 @@ final class FirstErrorThemeTest extends KernelTestCase
         $message = $crawler->filter('#'.explode(' ', $describedBy)[0]);
         self::assertSame(1, $message->count(), sprintf('« %s » est désigné et absent.', $describedBy));
         self::assertNotSame('', trim($message->text()));
-        self::assertSame(1, $message->closest('[role="alert"]')?->count(), 'Le message n\'est pas annoncé.');
+        self::assertSame(1, $message->closest('[role="alert"]')?->count(), "Le message n'est pas annoncé.");
     }
 
     /** @return FormInterface<array<string, mixed>|null> */
