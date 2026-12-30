@@ -33,6 +33,13 @@ if [ -f config/packages/core.yaml ] && ! grep -q 'variables: \[APP_ENCRYPTION_KE
     printf '    core.yaml : le garde-fou juge APP_ENCRYPTION_KEY\n'
 fi
 
+# La recette de symfony/webpack-encore-bundle écrit son `webpack.config.js`, que webpack lit AVANT notre
+# `webpack.config.mjs` : le build échoue alors sur chaque import `@jul6art/…`.
+if [ -f webpack.config.mjs ] && [ -f webpack.config.js ]; then
+    printf '    webpack.config.js de la recette retiré (webpack.config.mjs le remplace)\n'
+    rm -f webpack.config.js
+fi
+
 # ⚠️ Le préchauffage AVANT le build : `assets/translator.js` importe `var/translations/index.js`,
 # que le préchauffage écrit et que `/var/` gitignore. Sans lui, le premier build échoue sur un
 # import introuvable — sur une machine neuve, donc à chaque génération.
