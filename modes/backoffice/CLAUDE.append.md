@@ -262,7 +262,7 @@ squelette au prix d'un socle qu'on n'a pas essayé.
 
 La voie AssetMapper reste ouverte : elle demande de lever une inconnue — Select2 consommé par
 `importmap:require` — et, si elle ne se lève pas, de remplacer Select2 par une autocomplétion sans
-jQuery. Ce jour-là, `webpack.config.js`, `package.json` et `bundle-assets.js` disparaissent ; le
+jQuery. Ce jour-là, `webpack.config.mjs`, `package.json` et `bundle-assets.js` disparaissent ; le
 reste ne bouge pas.
 
 ### Le profileur de performance (développement)

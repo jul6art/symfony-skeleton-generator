@@ -22,7 +22,7 @@ function bundleRoot(pkg) {
  * chemins sur `../BUNDLES/` — présent sur la machine du développeur, absent partout ailleurs.
  * Le build passait ici et purgeait les classes en CI, ce qui est le pire des deux mondes.
  *
- * Utilisé par `webpack.config.js` (alias) ET par `tailwind.config.js` (chemins scannés) : une
+ * Utilisé par `webpack.config.mjs` (alias) ET par `tailwind.config.js` (chemins scannés) : une
  * classe qui n'apparaît que dans le JS d'un bundle serait purgée du CSS si le second oubliait ce
  * que le premier résout — et seulement en production.
  */
