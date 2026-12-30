@@ -1,0 +1,9 @@
+# The identity sheet of the project.
+# Where its state and its documents are kept: "repository", with the code, or "local".
+documents: repository
+name: symfony-skeleton-generator
+remote: https://github.com/jul6art/symfony-skeleton-generator.git
+branch: master
+documentsLanguage: en
+conversation: fr
+license: MIT
