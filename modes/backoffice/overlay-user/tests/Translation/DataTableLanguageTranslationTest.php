@@ -13,7 +13,7 @@ use Symfony\Component\Translation\TranslatorBagInterface;
 use function sprintf;
 
 /**
- * Ce que datatable-bundle (≥ 3.9) passe à DataTables 2 depuis le catalogue `javascript` : le mot accordé au compteur
+ * Ce que datatable-bundle (≥ 3.9) passe à DataTables depuis le catalogue `javascript` : le mot accordé au compteur
  * (« sur 1 élément », jamais « 1 éléments ») et les libellés ARIA des en-têtes triables et de la pagination, qui
  * parlaient anglais à un lecteur d'écran sur une page française.
  */

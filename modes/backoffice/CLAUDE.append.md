@@ -255,7 +255,7 @@ répondent 403.
 Les autres modes du squelette n'ont pas de Node : Tailwind y passe par un binaire autonome et les
 paquets par l'importmap. Celui-ci fait exception, en connaissance de cause.
 
-Le socle de tableau repose sur DataTables 2, son greffon Responsive, jQuery et Select2 — un greffon
+Le socle de tableau repose sur DataTables 3, son greffon Responsive, jQuery et Select2 — un greffon
 jQuery en UMD. C'est la pile exacte dont `datatable-bundle` a été extrait, et la seule éprouvée de
 bout en bout aujourd'hui. Reproduire une chaîne éprouvée vaut mieux que préserver une propriété du
 squelette au prix d'un socle qu'on n'a pas essayé.
