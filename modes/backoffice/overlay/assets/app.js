@@ -15,6 +15,9 @@ import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import '@fontsource/inter/800.css';
+// ⚠️ Les feuilles de Font Awesome et de Select2 AVANT la nôtre : à poids égal, la dernière l'emporte.
+import '@fortawesome/fontawesome-free/css/all.min.css';
+import 'select2/dist/css/select2.min.css';
 import './styles/app.css';
 import './datatable/renderers';
 
@@ -24,7 +27,6 @@ import jQuery from 'jquery';
 window.jQuery = jQuery;
 window.$ = jQuery;
 import 'select2';
-import 'select2/dist/css/select2.min.css';
 
 // DataTables. Le contrôleur du bundle l'attend sur `window` plutôt que de l'importer : une page
 // sans tableau ne paie alors pas les 300 Ko de la bibliothèque.

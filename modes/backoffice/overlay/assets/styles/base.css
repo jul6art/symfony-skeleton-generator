@@ -1,0 +1,16 @@
+/* Les défauts des éléments, importés après le preflight et avant les composants : tout peut les
+ * surcharger. */
+html.fixed-html {
+    max-height: 100vh;
+    overflow-y: hidden;
+}
+
+/* Un anneau de focus unique et lisible sur les deux thèmes. Sans lui, Chrome peint son
+ * `outline: auto` en bleu-sur-blanc, illisible sur fond sombre. */
+button:focus-visible,
+[role='button']:focus-visible,
+a[href]:focus-visible,
+summary:focus-visible {
+    outline: 2px solid rgb(var(--accent-500));
+    outline-offset: 2px;
+}

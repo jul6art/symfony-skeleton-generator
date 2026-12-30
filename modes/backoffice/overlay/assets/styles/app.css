@@ -1,18 +1,17 @@
-/* ⚠️ TOUS les `@import` sont ici, en tête, et les directives Tailwind en sont.
+/* Tailwind 4 se règle ici, dans la feuille : plus de `tailwind.config.js` ni de `@tailwind`.
  *
- * `postcss-import` inline les imports AVANT que Tailwind ne tourne — c'est ce qui permet à une
- * feuille de bundle d'écrire `@layer components` et `@apply` : elle voit alors les directives.
- * Mais il exige que les imports précèdent toute autre instruction, d'où `@import
- * 'tailwindcss/base'` à la place de `@tailwind base`. Les deux formes sont équivalentes ; seule
- * la seconde cohabite avec un import.
+ * ⚠️ TOUS les `@import` sont en tête : `postcss-import` les inline AVANT que Tailwind ne tourne (un
+ * `@apply` de bundle voit alors les jetons), et il exige qu'ils précèdent toute autre instruction.
  *
- * L'ORDRE fait les couches : ce qui vient entre `components` et `utilities` est surchargeable par
- * une classe utilitaire, ce qui vient après ne l'est plus. Déplacer une ligne d'ici change la
- * spécificité de tout ce qu'elle apporte. */
-@import '@fortawesome/fontawesome-free/css/all.min.css';
-
-@import 'tailwindcss/base';
-@import 'tailwindcss/components';
+ * ⚠️ L'ORDRE des imports fait la cascade : ce qui vient avant `utilities.css` est surchargeable par une
+ * classe utilitaire, ce qui vient après ne l'est plus. Jamais de `@layer` ni de `layer()` : Tailwind 4
+ * en fait une couche CSS native, qui perd contre toute feuille hors couche — Select2 reprendrait son
+ * habillage d'origine. Font Awesome et Select2 s'importent dans `app.js`, avant cette feuille. */
+@import 'tailwindcss/theme.css';
+@import 'tailwindcss/preflight.css';
+/* Les jetons de la coquille pour Tailwind 4 : palette, accent, ombres, `dark:`. */
+@import '@jul6art/admin-bundle/styles/theme.css';
+@import './base.css';
 
 /* La coquille : jetons de thème (accents, densité, contraste, motion) et composants
  * (`.panel`, `.btn-*`, `.badge-*`, `.form-*`). */
@@ -27,21 +26,13 @@
 @import '@jul6art/datatable-bundle/styles/tooltip.css';
 @import '@jul6art/datatable-bundle/styles/blockui.css';
 
-@import 'tailwindcss/utilities';
+@import 'tailwindcss/utilities.css' source(none);
 
-@layer base {
-    html.fixed-html {
-        max-height: 100vh;
-        overflow-y: hidden;
-    }
-
-    /* Un anneau de focus unique et lisible sur les deux thèmes. Sans lui, Chrome peint son
-     * `outline: auto` en bleu-sur-blanc, illisible sur fond sombre. */
-    button:focus-visible,
-    [role='button']:focus-visible,
-    a[href]:focus-visible,
-    summary:focus-visible {
-        outline: 2px solid rgb(var(--accent-500));
-        outline-offset: 2px;
-    }
-}
+/* Les fichiers que Tailwind lit. ⚠️ Ceux des bundles ne sont pas décoratifs : une classe qui n'apparaît
+ * que dans le JS ou les gabarits d'un bundle serait purgée sans eux. `ui-bundle` ne livre ni JS ni CSS,
+ * mais son thème de formulaire est le seul endroit où passent les classes des `Custom*Type` (le symptôme
+ * n'est pas une erreur : une icône noire au lieu de grise sur chaque champ à add-on, 2026-08-24). */
+@source '../../templates/**/*.html.twig';
+@source '../**/*.js';
+@source '../../vendor/jul6art/{core,datatable,admin}-bundle/assets/**/*.js';
+@source '../../vendor/jul6art/{core,datatable,admin,ui,dataflow}-bundle/Resources/views/**/*.html.twig';

@@ -27,8 +27,8 @@ function resolveBundleImport(id, basedir) {
  * `assets/styles/` et les quatre fichiers deviennent introuvables. Laissée à css-loader, elle est
  * résolue depuis son propre répertoire et les URL sont réécrites correctement.
  *
- * On n'inline donc que ce qui en a besoin : les directives Tailwind, les feuilles des bundles
- * maison (elles écrivent `@layer` et `@apply`) et les fichiers du projet.
+ * On n'inline donc que ce qui en a besoin : les feuilles de Tailwind, celles des bundles maison
+ * (elles écrivent `@apply`) et les fichiers du projet. Font Awesome s'importe dans `app.js`.
  */
 function shouldInline(id) {
     return id.startsWith('tailwindcss/') || id.startsWith('@jul6art/') || id.startsWith('.') || id.startsWith('components/');
@@ -39,14 +39,14 @@ module.exports = {
         // ⚠️ `postcss-import` en premier, et ce n'est pas un détail d'ordre.
         //
         // Sans lui, css-loader résout les `@import` APRÈS que PostCSS a traité chaque fichier
-        // séparément : une feuille importée qui écrit `@layer components` ne voit pas le
-        // `@tailwind components` d'`app.css`, et Tailwind refuse de la compiler. C'est le cas des
-        // feuilles des bundles maison, qui déclarent leurs composants dans un layer.
+        // séparément : une feuille de bundle qui écrit `@apply bg-accent-600` ne voit pas le thème
+        // d'`app.css`, et Tailwind refuse de la compiler.
         //
-        // Avec lui, tout est inliné avant Tailwind : `@layer` et `@apply` voient les directives,
-        // et l'ordre des couches est celui du fichier d'entrée.
+        // Avec lui, tout est inliné avant Tailwind, par les mêmes alias que webpack, et l'ordre de
+        // la cascade est celui des imports du fichier d'entrée.
         'postcss-import': { resolve: resolveBundleImport, filter: shouldInline },
-        tailwindcss: {},
+        // L'imbrication mise à plat en dev comme en production : les deux servent les mêmes règles. Encore minifie.
+        '@tailwindcss/postcss': { optimize: { minify: false } },
         autoprefixer: {},
     },
 };

@@ -212,8 +212,12 @@ rien, et rien ne le signale. C'est la raison pour laquelle `roles` est un `readO
 - **Le conteneur compound du formulaire racine porte `form-grid`.** `form_widget(form)` rend un
   `<div id="…">` intermédiaire ; un `space-y-*` posé sur le `<form>` ne voit que ce div et le
   bouton, jamais les lignes. Sans ça, tous les libellés sont collés au champ précédent.
-- **Un jeton de composant (`@layer components`) perd contre TOUTE utilitaire Tailwind posée à côté
-  de lui.** `class="toggle-switch block w-fit"` a réduit seize interrupteurs à **0 px de large** —
+- ⚠️ **Tailwind 4, sans couche CSS** : les réglages vivent dans `assets/styles/app.css` (`@theme`, `@source`), sur
+  le `theme.css` d'admin-bundle. Jamais de `@layer` ni de `layer()` sur un import : une couche native perd contre
+  toute feuille hors couche, et Select2 reprend son habillage d'origine. `@apply` n'accepte que des utilitaires
+  (pas `@apply panel`), et `@apply dark:…` disparaît sur un `::before` : une règle sous `.dark` à la place.
+- **Un jeton de composant (`.toggle-switch`, `.panel`…) perd contre TOUTE utilitaire Tailwind posée à
+  côté de lui** (sa feuille s'importe avant `utilities.css`). `class="toggle-switch block w-fit"` a réduit seize interrupteurs à **0 px de large** —
   invisibles, non cliquables, gabarit valide. On centre par le PARENT (`text-center` sur la
   cellule), on n'écrase jamais le composant.
 - **La largeur d'un écran se pose DANS le contenu, jamais par `{% block container_class %}`** : le
@@ -364,8 +368,8 @@ qu'il génère.
 - **`ui-bundle` doit être dans le contenu scanné par Tailwind.** Il ne livre ni JS ni CSS, donc il
   n'a rien à faire dans `FRONT_BUNDLES` — mais son thème de formulaire est le seul endroit où
   passent les classes des `Custom*Type`. Sans lui, elles sont purgées, et le symptôme n'est pas une
-  erreur : c'est une icône NOIRE au lieu de grise sur chaque champ à add-on. D'où `TEMPLATE_BUNDLES`
-  dans `bundle-assets.js`, et une résolution qui teste la RACINE du paquet et non son `assets/` —
+  erreur : c'est une icône NOIRE au lieu de grise sur chaque champ à add-on. D'où sa place dans les
+  `@source` d'`assets/styles/app.css`, et, dans `bundle-assets.js`, une résolution qui teste la RACINE du paquet et non son `assets/` —
   un bundle sans `assets/` faisait sinon retomber tous ses chemins sur `../BUNDLES/`, présent chez
   le développeur et absent en CI.
 - **Un pare-feu `stateless` vide le stockage de jetons à chaque requête.** Un test qui fait
