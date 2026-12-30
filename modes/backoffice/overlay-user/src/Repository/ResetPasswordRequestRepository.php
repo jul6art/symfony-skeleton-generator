@@ -26,8 +26,11 @@ class ResetPasswordRequestRepository extends ServiceEntityRepository implements 
         parent::__construct($registry, ResetPasswordRequest::class);
     }
 
+    /**
+     * @param array<string, mixed> $context
+     */
     #[Override]
-    public function createResetPasswordRequest(object $user, DateTimeInterface $expiresAt, string $selector, string $hashedToken): ResetPasswordRequest
+    public function createResetPasswordRequest(object $user, DateTimeInterface $expiresAt, string $selector, string $hashedToken, array $context = []): ResetPasswordRequest
     {
         assert($user instanceof \App\Entity\User);
 

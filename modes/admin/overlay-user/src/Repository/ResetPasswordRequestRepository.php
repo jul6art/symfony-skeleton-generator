@@ -32,7 +32,10 @@ final class ResetPasswordRequestRepository extends AbstractRepository implements
         parent::__construct($registry, ResetPasswordRequest::class);
     }
 
-    public function createResetPasswordRequest(object $user, DateTimeInterface $expiresAt, string $selector, string $hashedToken): ResetPasswordRequestInterface
+    /**
+     * @param array<string, mixed> $context
+     */
+    public function createResetPasswordRequest(object $user, DateTimeInterface $expiresAt, string $selector, string $hashedToken, array $context = []): ResetPasswordRequestInterface
     {
         if (!$user instanceof User) {
             throw new InvalidArgumentException(sprintf('Attendu une instance de "%s", reçu "%s".', User::class, $user::class));
